@@ -1,5 +1,5 @@
 {
-  description = "Lumen desktop shell (Phase 3)";
+  description = "Lumen desktop shell (Phase 4)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   inputs.quickshell-mcp.url = "github:franklinnolasco7/quickshell-mcp";
@@ -16,6 +16,16 @@
             version = "0.1.0";
             src = ./daemon;
             cargoLock.lockFile = ./daemon/Cargo.lock;
+          };
+          ytmusicd = pkgs.rustPlatform.buildRustPackage {
+            pname = "ytmusicd";
+            version = "0.1.0";
+            src = ./modules/ytmusicd;
+            cargoLock.lockFile = ./modules/ytmusicd/Cargo.lock;
+            postInstall = ''
+              wrapProgram $out/bin/ytmusicd --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.mpv ]}
+            '';
+            nativeBuildInputs = [ pkgs.makeWrapper ];
           };
           lumen-shell = pkgs.stdenvNoCC.mkDerivation {
             pname = "lumen-shell";
@@ -37,12 +47,14 @@
               --replace-fail @LUMEN@ ${lumen}/bin/lumen
             substitute ${./systemd/user/lumen-shell.service} $out/share/systemd/user/lumen-shell.service \
               --replace-fail @LUMEN_SHELL@ ${lumen-shell}/bin/lumen-shell
+            substitute ${./systemd/user/ytmusicd.service} $out/share/systemd/user/ytmusicd.service \
+              --replace-fail @YTMUSICD@ ${ytmusicd}/bin/ytmusicd
           '';
         in {
-          inherit lumen lumen-shell;
+          inherit lumen lumen-shell ytmusicd;
           default = pkgs.symlinkJoin {
-            name = "lumen-phase3";
-            paths = [ lumen lumen-shell units ];
+            name = "lumen-phase4";
+            paths = [ lumen lumen-shell ytmusicd units ];
           };
         });
 
@@ -55,6 +67,8 @@
             niri
             systemd
             dbus
+            mpv
+            playerctl
             quickshell-mcp.packages.${pkgs.system}.default
           ];
         };

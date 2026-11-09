@@ -4,7 +4,7 @@ Modular Linux desktop shell: **niri** + **Quickshell**, a Rust session daemon (m
 
 *Lumen* — Latin for light; D-Bus namespace `org.lumen`.
 
-> **Status:** Phase 3 shell chrome accepted (brightness OSD waived on hardware without a backlight); Phase 1 and 2 have separate outstanding checks. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status:** Phase 4 music control plane implemented (live audio and second-user checks pending); Phase 1 and 2 have separate outstanding checks. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Goals
 
@@ -31,7 +31,7 @@ lumen/
   shell/          Quickshell bar, telemetry adapter and auth dialogs
   home-manager/   Theme/module option mapping to TOML
   daemon/         Rust lumen daemon and auth client helpers
-  modules/        feature backends (e.g. ytmusicd)
+  modules/        feature backends (ytmusicd: local mpv/MPRIS service)
   systemd/user/   user unit templates (packaged with store paths)
   scripts/        helpers
 ```
@@ -72,7 +72,7 @@ busctl --user call org.lumen /org/lumen org.lumen.Daemon Ping  # s "pong"
 ./result/bin/lumen-shell             # in a niri/Wayland session
 ```
 
-The shell displays **Lumen connected** or **Lumen disconnected** and updates within two seconds of a daemon state change. To install both commands in your profile: `nix profile install .#default`. The individual outputs are `.#lumen` and `.#lumen-shell`; `nix develop` provides the development tools.
+The shell displays **Lumen connected** or **Lumen disconnected** and updates within two seconds of a daemon state change. To install the commands in your profile: `nix profile install .#default`. The individual outputs include `.#lumen`, `.#lumen-shell`, and `.#ytmusicd`; `nix develop` provides the development tools.
 
 For startup, choose **one** of: merge [compositor/niri.kdl](compositor/niri.kdl) into your niri config (after installing the package into your profile), or link the packaged units from `result/share/systemd/user/` with `systemctl --user link` and enable them. See [Phase 0](docs/phases/00-skeleton.md) for details and tests. Do not use both startup mechanisms at once.
 
@@ -90,3 +90,12 @@ The TTY (if present) and Quickshell password dialog race; the first submission i
 ## Phase 2: PolicyKit agent
 
 `lumen-shell` also registers a Polkit agent for its graphical logind session. It shows the action, identity, and PAM prompt in a Quickshell dialog; Cancel rejects, and Polkit (not Lumen's askpass broker) validates responses. Only one agent can register per session. If another agent is active, disable its autostart before launching Lumen to use the Lumen dialog. Test instructions and outstanding live checks: [Phase 2](docs/phases/02-polkit.md).
+
+## Phase 4: local music control
+
+Enable the packaged `ytmusicd.service` in your user session, or start `ytmusicd`
+manually, then use `ytmusicd open /path/to/audio.mp3` and
+`playerctl -p ytmusicd play-pause`. `ytmusicd enqueue /path/to/next.mp3`
+adds a file for MPRIS Next. Playback and paused bookmark resume are local and
+per-user; YouTube fetching and credentials remain for Phase 5. See
+[modules/ytmusicd/README.md](modules/ytmusicd/README.md).

@@ -1,0 +1,11 @@
+[Unit]
+Description=Lumen per-user music player
+After=dbus.socket pipewire.service
+
+[Service]
+Type=simple
+ExecStart=@YTMUSICD@
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
