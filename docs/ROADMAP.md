@@ -17,8 +17,9 @@ Pointers: [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · 
 | 6 | Shell media UI | Quickshell controls bound to MPRIS |
 | 7 | Hardening | Creds, docs, optional shared cache rules |
 | 8 | URL dispatch & receiver | Handler picker + remote URL/file intake (Termux) |
+| 9 | sudo PAM module | Native PAM integration for sudo, reusing the Lumen auth broker |
 
-**Current progress:** Phase 0 verified; Phase 1 implemented with local D-Bus/PTY smoke tests and user-tested sudo in TTY/tmux and GUI (SSH, cross-UID, and other acceptance checks pending). Phase 2 implemented using Quickshell's Polkit agent; `pkexec` authentication, Cancel, and wrong-password retry user-tested; cross-session check remains. Phase 3 shell chrome accepted, with transparency/namespaces chosen instead of blur and brightness OSD waived on hardware without a backlight. Phase 4 local-file mpv/MPRIS service implemented and isolated D-Bus playback/bookmark smoke tested; live PipeWire and second-UID acceptance checks remain. Phases 5–8 remain unimplemented. See [Phase 4](phases/04-ytmusicd-control.md).
+**Current progress:** Phase 0 verified; Phase 1 implements the `SUDO_ASKPASS` helper (not PAM) with local D-Bus/PTY smoke tests and user-tested sudo in TTY/tmux and GUI (SSH, cross-UID, and other acceptance checks pending). Phase 2 implemented using Quickshell's Polkit agent; `pkexec` authentication, Cancel, and wrong-password retry user-tested; cross-session check remains. Phase 3 shell chrome accepted, with transparency/namespaces chosen instead of blur and brightness OSD waived on hardware without a backlight. Phase 4 local-file mpv/MPRIS service implemented and isolated D-Bus playback/bookmark smoke tested; live PipeWire and second-UID acceptance checks remain. Phases 5–8 remain unimplemented. Phase 9 is planned: a native PAM module for sudo, not yet implemented or suitable for PAM configuration. See [Phase 1](phases/01-askpass.md), [Phase 4](phases/04-ytmusicd-control.md), and [Phase 9](phases/09-sudo-pam.md).
 
 ## Phase 0 — Skeleton
 
@@ -73,6 +74,14 @@ Pointers: [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · 
 - URL receiver server (local/network) to accept URLs/files from remote devices (e.g. Termux)
 - Auth/token for receiver, allowlist, per-sender rules
 - Integration with session D-Bus (`org.lumen.OpenURI` / `org.lumen.UrlReceiver`)
+
+## Phase 9 — sudo PAM module
+
+**Checklist:** [phases/09-sudo-pam.md](phases/09-sudo-pam.md)
+
+- Design and implement a native PAM service module for sudo; this is separate from `SUDO_ASKPASS`.
+- Preserve PAM conversation semantics, account/session behavior, and fail-closed operation when the user-session broker is unavailable.
+- Do not recommend enabling it in a live sudo PAM stack until isolated tests, recovery procedures, and distro-specific integration checks pass.
 
 ## Explicitly deferred
 

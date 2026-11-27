@@ -1,5 +1,7 @@
 # Phase 1 — Multi-channel auth (askpass)
 
+> This phase provides a `SUDO_ASKPASS` executable for `sudo -A`; it is **not** a PAM module and must not be installed or configured as one. Native sudo PAM integration is tracked separately in [Phase 9](09-sudo-pam.md).
+
 **Status:** implemented; manual environment-dependent acceptance tests outstanding
 **Depends on:** Phase 0  
 **Goal:** Parallel TTY + GUI over D-Bus; first success wins; per-channel modes; device stub.
